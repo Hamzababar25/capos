@@ -25,6 +25,11 @@ export const metadata: Metadata = {
     description: "Handcrafted espresso experiences, tailored to every occasion.",
     images: ["/logo.png"],
   },
+  verification: {
+    other: {
+      "business-profile-verification": "D_0oTER4q_TuldFzXpv50E9zd_I17iiGA9SgR8u3ia0",
+    },
+  },
 };
 
 export const viewport: Viewport = {
@@ -48,7 +53,6 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <head>
-        <meta name="business-profile-verification" content="D_0oTER4q_TuldFzXpv50E9zd_I17iiGA9SgR8u3ia0"></meta>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
