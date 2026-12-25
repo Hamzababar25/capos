@@ -1,11 +1,10 @@
 import { getSanityClient, isSanityConfigured } from './sanity';
 
 export const FALLBACK_MARQUEE = [
-  'Next Event',
-  'Pakistan 🇵🇰 Day Parade',
-  'Sunday, August 16',
-  'Rain Date: August 23',
-  'Oak Tree Road, Woodbridge & Edison, NJ',
+  // Repeated so the scrolling strip stays full on wide screens
+  'Now booking weddings, birthdays & office events',
+  'Now booking weddings, birthdays & office events',
+  'Now booking weddings, birthdays & office events',
 ];
 
 export async function getMarqueeItems(): Promise<string[]> {

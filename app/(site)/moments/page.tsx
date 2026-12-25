@@ -5,27 +5,16 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navigation from '@/app/components/Navigation';
 import Footer from '@/app/components/Footer';
 import { RoseFlourish, CupFlourish, BeanFlourish } from '@/app/components/Flourishes';
+import EventsReel, { type ReelEvent } from './EventsReel';
+import MomentsGallery, { type Snapshot } from './MomentsGallery';
 import './page.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 /* --- Data ------------------------------------------- */
 
-interface Event {
-  id: number;
-  title: string;
-  venue: string;
-  location: string;
-  type: string;
-  date: string;
-  image: string;
-}
-
-const events: Event[] = [
+const events: ReelEvent[] = [
     
   {
     id: 1,
@@ -85,6 +74,17 @@ const events: Event[] = [
   },
 ];
 
+/* --- Snapshots (photo gallery) ---------------------
+   First photo is the large feature tile. Edit captions/tags freely. */
+
+const snapshots: Snapshot[] = [
+  { src: '/moments-4-.jpeg',    tag: 'Wedding',     caption: 'A wedding-day pour' },
+  { src: '/moments-1-add.jpeg', tag: 'Watch Show',  caption: 'Iced lattes, all smiles' },
+  { src: '/moments-3-.jpeg',    tag: 'Collab',      caption: 'Motherland × Rumaani menu' },
+  { src: '/moments-2-.jpeg',    tag: 'Pop-up',      caption: 'Rose saffron, after dark' },
+  { src: '/moments-5-.jpeg',    tag: 'Watch Show',  caption: 'Good company, better coffee' },
+];
+
 /* --- Testimonials ---------------------------------- */
 
 interface Testimonial {
@@ -129,14 +129,8 @@ const testimonials: Testimonial[] = [
 export default function MomentsPage() {
   const router = useRouter();
   const heroRef      = useRef<HTMLElement>(null);
-  const reelRef      = useRef<HTMLElement>(null);
-  const reelPinRef   = useRef<HTMLDivElement>(null);
-  const reelViewportRef = useRef<HTMLDivElement>(null);
-  const reelTrackRef = useRef<HTMLDivElement>(null);
-  const progressFillRef = useRef<HTMLDivElement>(null);
   const testiRef     = useRef<HTMLElement>(null);
   const [activeTesti, setActiveTesti] = useState(0);
-  const [activeSlide, setActiveSlide] = useState(0);
 
   const goToBooking = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -164,113 +158,6 @@ export default function MomentsPage() {
       .to(title,   { opacity: 1, y: 0, duration: 0.9, stagger: 0.09, ease: 'expo.out' }, '-=0.45')
       .to(meta,    { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '-=0.55')
       .to(rose,    { opacity: 0.75, y: 0, duration: 1.2, ease: 'expo.out' }, '-=0.9');
-  }, []);
-
-  /* Horizontal cinematic reel -------------------- */
-  useEffect(() => {
-    const pin      = reelPinRef.current;
-    const viewport = reelViewportRef.current;
-    const track    = reelTrackRef.current;
-    if (!pin || !viewport || !track) return;
-
-    const mm = gsap.matchMedia();
-
-    /* ── Desktop / tablet: pinned horizontal reel ── */
-    mm.add(
-      {
-        isDesktop:       '(min-width: 900px) and (prefers-reduced-motion: no-preference)',
-        isReducedMotion: '(prefers-reduced-motion: reduce)',
-        isMobile:        '(max-width: 899px)',
-      },
-      (ctx) => {
-        const { isDesktop } = ctx.conditions as {
-          isDesktop: boolean;
-          isReducedMotion: boolean;
-          isMobile: boolean;
-        };
-        if (!isDesktop) return;
-
-        const getScrollAmount = () =>
-          Math.max(0, track.scrollWidth - viewport.clientWidth);
-
-        /* Main horizontal translation, driven by vertical scroll */
-        const mainTween = gsap.to(track, {
-          x: () => -getScrollAmount(),
-          ease: 'none',
-        });
-
-        ScrollTrigger.create({
-          trigger: pin,
-          start: 'top top',
-          end: () => `+=${getScrollAmount() + window.innerHeight * 0.4}`,
-          pin: true,
-          pinSpacing: true,
-          scrub: 0.8,
-          animation: mainTween,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            /* Progress bar */
-            if (progressFillRef.current) {
-              progressFillRef.current.style.transform =
-                `scaleX(${self.progress})`;
-            }
-            /* Active slide counter */
-            const idx = Math.min(
-              events.length - 1,
-              Math.round(self.progress * (events.length - 1))
-            );
-            setActiveSlide(idx);
-          },
-        });
-
-        /* Parallax on each slide's image (uses containerAnimation) */
-        const slides = track.querySelectorAll<HTMLElement>('.mp-slide');
-        slides.forEach((slide) => {
-          const inner = slide.querySelector<HTMLElement>('.mp-slide-image-inner');
-          if (!inner) return;
-          gsap.fromTo(
-            inner,
-            { xPercent: -8 },
-            {
-              xPercent: 8,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: slide,
-                containerAnimation: mainTween,
-                start: 'left right',
-                end:   'right left',
-                scrub: true,
-              },
-            }
-          );
-
-          /* Subtle scale/opacity on the currently centered slide */
-          gsap.fromTo(
-            slide,
-            { scale: 0.95, opacity: 0.55 },
-            {
-              scale: 1,
-              opacity: 1,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: slide,
-                containerAnimation: mainTween,
-                start: 'left 85%',
-                end:   'center 50%',
-                scrub: true,
-              },
-            }
-          );
-        });
-
-        return () => {
-          /* mm.revert() will kill these — no manual teardown needed */
-        };
-      }
-    );
-
-    return () => mm.revert();
   }, []);
 
   /* Testimonial auto-rotate ---------------------- */
@@ -324,6 +211,11 @@ export default function MomentsPage() {
             </div>
             <div className="mp-hero-meta-divider" aria-hidden />
             <div className="mp-hero-meta-item">
+              <span className="mp-hero-meta-label t-h6">Snapshots</span>
+              <span className="mp-hero-meta-value">{snapshots.length} Photos</span>
+            </div>
+            <div className="mp-hero-meta-divider" aria-hidden />
+            <div className="mp-hero-meta-item">
               <span className="mp-hero-meta-label t-h6">Voices</span>
               <span className="mp-hero-meta-value">{testimonials.length} Testimonials</span>
             </div>
@@ -336,86 +228,11 @@ export default function MomentsPage() {
         </div>
       </section>
 
-      {/* ======= RECENT EVENTS — CINEMATIC REEL ======= */}
-      <section id="events" className="mp-reel" ref={reelRef}>
-        <div className="mp-reel-pin" ref={reelPinRef}>
-          {/* Section head — stays visible throughout the pinned scroll */}
-          <div className="mp-reel-head">
-            <div className="mp-reel-head-left">
-              <span className="mp-section-eyebrow t-h6">Recent Events</span>
-              <h2 className="mp-reel-title">
-                Where <i>we&apos;ve been</i>
-              </h2>
-            </div>
-            <p className="mp-reel-lead t-text-lg">
-              Scroll to move through the reel, a glimpse into celebrations,
-              brand activations and quiet morning rituals we&apos;ve had the
-              honour of pouring for.
-            </p>
-          </div>
+      {/* ======= RECENT EVENTS — arrow-controlled showcase ======= */}
+      <EventsReel events={events} />
 
-          {/* Reel viewport — clips horizontal overflow */}
-          <div className="mp-reel-viewport" ref={reelViewportRef}>
-            <div className="mp-reel-track" ref={reelTrackRef}>
-              {events.map((ev, i) => (
-                <article key={ev.id} className="mp-slide">
-                  <div className="mp-slide-image">
-                    <div className="mp-slide-image-inner">
-                      <Image
-                        src={ev.image}
-                        alt={ev.title}
-                        fill
-                        sizes="(max-width: 899px) 100vw, 45vw"
-                        className="mp-slide-img"
-                        priority={i < 2}
-                      />
-                    </div>
-                    <div className="mp-slide-overlay" aria-hidden />
-                    <span className="mp-slide-num t-h6">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span className="mp-slide-type t-h6">{ev.type}</span>
-                  </div>
-
-                  <div className="mp-slide-caption">
-                    <h3 className="mp-slide-title">{ev.title}</h3>
-                    <p className="mp-slide-venue">
-                      {ev.venue}
-                      <span className="mp-slide-location"> · {ev.location}</span>
-                    </p>
-                    <span className="mp-slide-date t-h6">{ev.date}</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            {/* Fading edge on the right — a soft "there's more" hint */}
-            <div className="mp-reel-fade" aria-hidden />
-          </div>
-
-          {/* Footer bar — hint, progress line, counter */}
-          <div className="mp-reel-foot">
-            <span className="mp-reel-hint t-h6">
-              <span className="mp-reel-hint-dot" aria-hidden />
-              Scroll to explore
-            </span>
-
-            <div className="mp-reel-progress" aria-hidden>
-              <div className="mp-reel-progress-fill" ref={progressFillRef} />
-            </div>
-
-            <span className="mp-reel-counter t-h6">
-              <span className="mp-reel-counter-current">
-                {String(activeSlide + 1).padStart(2, '0')}
-              </span>
-              <span className="mp-reel-counter-sep">—</span>
-              <span className="mp-reel-counter-total">
-                {String(events.length).padStart(2, '0')}
-              </span>
-            </span>
-          </div>
-        </div>
-      </section>
+      {/* ======= SNAPSHOTS — photo gallery ======= */}
+      <MomentsGallery photos={snapshots} />
 
       {/* ======= TESTIMONIALS ======= */}
       <section id="testimonials" className="mp-testi" ref={testiRef}>

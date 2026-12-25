@@ -270,7 +270,7 @@ export default function GradientHero() {
                 <span className="pixi-intro-foot-sub"></span>
               </div>
               <div className="pixi-intro-foot-item t-text-lg">
-                <strong>Roasted to Order</strong>
+                <strong></strong>
                 <span className="pixi-intro-foot-sub"></span>
               </div>
             </div>

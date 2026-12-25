@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════
-   ABOUT — pinned editorial split-scroll.
-   Vertical scroll advances chapters. Right image morphs.
-   Mobile falls back to auto-rotating stack.
+   ABOUT — editorial split carousel.
+   Prev / next arrows (and chapter tabs) switch chapters.
+   Page scroll is never hijacked.
    ══════════════════════════════════════════════════════ */
 
 .c-about {
@@ -10,7 +10,7 @@
   color: #ffffff;
 }
 
-/* The pinned wrapper — becomes 100vh while user scrolls through chapters */
+/* Full-viewport wrapper */
 .c-about-pin {
   height: 100vh;
   min-height: 640px;
@@ -390,7 +390,62 @@
   background: linear-gradient(180deg, #971d13 0%, rgba(151, 29, 19, 0.5) 100%);
   transform-origin: top center;
   transform: scaleY(0);
+  transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
   box-shadow: 0 0 10px rgba(151, 29, 19, 0.6);
+}
+
+/* ── Prev / next arrows ──────────────────────────── */
+.c-about-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 52px;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(151, 29, 19, 0.55);
+  background: rgba(8, 13, 10, 0.6);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.c-about-arrow:hover {
+  background: #971d13;
+  border-color: #971d13;
+  box-shadow: 0 0 18px rgba(151, 29, 19, 0.5);
+}
+
+.c-about-arrow--prev:hover { transform: translateY(-50%) translateX(-3px); }
+.c-about-arrow--next:hover { transform: translateY(-50%) translateX(3px); }
+
+.c-about-arrow:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Side arrows sit in the section's left / right gutters */
+.c-about-arrow--side.c-about-arrow--prev { left: clamp(10px, 1.6vw, 24px); }
+.c-about-arrow--side.c-about-arrow--next { right: clamp(22px, 2.4vw, 36px); }
+
+/* Frame arrows (over the image) only show on small screens */
+.c-about-arrow--frame { display: none; }
+
+/* Keep content clear of the side arrows on desktop */
+@media only screen and (min-width: 900px) {
+  .c-about-pin {
+    padding-left: clamp(84px, 7vw, 112px);
+    padding-right: clamp(96px, 8vw, 124px);
+  }
 }
 
 /* ── Scroll cue at the bottom ────────────────────── */
@@ -431,9 +486,8 @@
 }
 
 /* ══════════════════════════════════════════════════════
-   RESPONSIVE — Mobile & tablet fallback (< 900px)
-   No pin, no scroll-driven advance. Stacked layout with
-   auto-rotate + tappable nav dots.
+   RESPONSIVE — Mobile & tablet (< 900px)
+   Stacked layout; arrows move onto the image.
    ══════════════════════════════════════════════════════ */
 
 @media only screen and (max-width: 899px) {
@@ -491,6 +545,11 @@
   .c-about-cue {
     display: none;
   }
+
+  .c-about-arrow--side { display: none; }
+  .c-about-arrow--frame { display: inline-flex; width: 44px; height: 44px; }
+  .c-about-arrow--frame.c-about-arrow--prev { left: 12px; }
+  .c-about-arrow--frame.c-about-arrow--next { right: 12px; }
 }
 
 @media only screen and (max-width: 600px) {
@@ -508,28 +567,19 @@
   }
 }
 
-/* Reduced motion — no scroll transforms, still cross-fade */
+/* Reduced motion — instant chapter swaps, no slide/scale */
 @media (prefers-reduced-motion: reduce) {
-  .c-about-pin {
-    height: auto;
-    min-height: 0;
-    padding: 80px 24px;
-    display: block;
+  .c-about-chapter,
+  .c-about-visual-slide,
+  .c-about-progress-fill,
+  .c-about-arrow {
+    transition: none;
   }
-  .c-about-body {
-    grid-template-columns: 1fr;
-    gap: 32px;
+  .c-about-chapter,
+  .c-about-visual-slide {
+    transform: none !important;
   }
-  .c-about-visual {
-    order: -1;
-    height: auto;
-  }
-  .c-about-visual-frame {
-    aspect-ratio: 4 / 5;
-    max-height: none;
-  }
-  .c-about-progress,
-  .c-about-cue {
-    display: none;
+  .c-about-cue-line::after {
+    animation: none;
   }
 }

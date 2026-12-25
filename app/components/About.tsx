@@ -1,12 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useState, type KeyboardEvent } from 'react';
 import Image from 'next/image';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './about.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 /* ── Data ─────────────────────────────────────────── */
 
@@ -65,80 +61,80 @@ const chapters: Chapter[] = [
 
 /* ── Component ───────────────────────────────────── */
 
+function ArrowIcon({ dir }: { dir: 'prev' | 'next' }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden focusable="false">
+      <path
+        d={dir === 'prev' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function About() {
-  const sectionRef   = useRef<HTMLElement>(null);
-  const pinRef       = useRef<HTMLDivElement>(null);
-  const progressRef  = useRef<HTMLDivElement>(null);
-  const activeIdxRef = useRef(0);
   const [activeIdx, setActiveIdx] = useState(0);
+  const total = chapters.length;
 
-  /* Pinned split-scroll: vertical scroll -> chapter advance */
-  useEffect(() => {
-    const section = sectionRef.current;
-    const pin     = pinRef.current;
-    if (!section || !pin) return;
+  const goPrev = useCallback(
+    () => setActiveIdx((i) => (i - 1 + total) % total),
+    [total]
+  );
+  const goNext = useCallback(
+    () => setActiveIdx((i) => (i + 1) % total),
+    [total]
+  );
 
-    const mm = gsap.matchMedia();
+  /* Left / right arrow keys while focus is inside the section */
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goNext();
+    }
+  };
 
-    /* Desktop / tablet — pinned narrative */
-    mm.add(
-      {
-        isDesktop: '(min-width: 900px) and (prefers-reduced-motion: no-preference)',
-      },
-      (ctx) => {
-        const { isDesktop } = ctx.conditions as { isDesktop: boolean };
-        if (!isDesktop) return;
-
-        ScrollTrigger.create({
-          trigger: section,
-          start: 'top top',
-          end:   () => `+=${window.innerHeight * chapters.length * 0.85}`,
-          pin: pin,
-          pinSpacing: true,
-          scrub: 0.4,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const p = self.progress;
-            const idx = Math.min(
-              chapters.length - 1,
-              Math.floor(p * chapters.length * 0.999)
-            );
-            // Only trigger a React re-render when the chapter actually changes
-            if (idx !== activeIdxRef.current) {
-              activeIdxRef.current = idx;
-              setActiveIdx(idx);
-            }
-            if (progressRef.current) {
-              progressRef.current.style.transform = `scaleY(${p})`;
-            }
-          },
-        });
-      }
-    );
-
-    return () => mm.revert();
-  }, []);
-
-  /* Mobile fallback: manual advance every 6s, respects reduced motion */
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const isDesktop = window.matchMedia('(min-width: 900px)').matches;
-    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isDesktop || rm) return;
-
-    const id = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % chapters.length);
-    }, 6000);
-    return () => clearInterval(id);
-  }, []);
+  const arrows = (variant: 'side' | 'frame') => (
+    <>
+      <button
+        type="button"
+        className={`c-about-arrow c-about-arrow--prev c-about-arrow--${variant}`}
+        onClick={goPrev}
+        aria-label="Previous chapter"
+      >
+        <ArrowIcon dir="prev" />
+      </button>
+      <button
+        type="button"
+        className={`c-about-arrow c-about-arrow--next c-about-arrow--${variant}`}
+        onClick={goNext}
+        aria-label="Next chapter"
+      >
+        <ArrowIcon dir="next" />
+      </button>
+    </>
+  );
 
   const active = chapters[activeIdx];
 
   return (
-    <section id="about" className="c-about" ref={sectionRef}>
-      {/* Pinned wrapper — becomes the full viewport during scroll */}
-      <div className="c-about-pin" ref={pinRef}>
+    <section
+      id="about"
+      className="c-about"
+      onKeyDown={onKeyDown}
+      aria-roledescription="carousel"
+      aria-label="About CAPOS"
+    >
+      <div className="c-about-pin">
+        {/* Side arrows (desktop) */}
+        {arrows('side')}
+
         {/* Header rail across the top */}
         <div className="c-about-header">
           <span className="c-about-eyebrow t-h6">About CAPOS</span>
@@ -155,7 +151,7 @@ export default function About() {
         </div>
 
         {/* Main split body — text left, image right */}
-        <div className="c-about-body">
+        <div className="c-about-body" aria-live="polite">
           {/* LEFT — chapter text stack */}
           <div className="c-about-text">
             <div className="c-about-stage">
@@ -187,7 +183,7 @@ export default function About() {
               ))}
             </div>
 
-            {/* Chapter nav dots (also acts as jump-to on desktop) */}
+            {/* Chapter tabs — jump straight to a chapter */}
             <div className="c-about-nav">
               {chapters.map((ch, i) => (
                 <button
@@ -241,6 +237,9 @@ export default function About() {
                 {active.tag}
               </div>
 
+              {/* Arrows over the image (mobile) */}
+              {arrows('frame')}
+
               {/* Corner brackets — editorial framing */}
               <span className="c-about-bracket c-about-bracket--tl" aria-hidden />
               <span className="c-about-bracket c-about-bracket--tr" aria-hidden />
@@ -252,12 +251,15 @@ export default function About() {
 
         {/* Vertical progress bar on the far right edge */}
         <div className="c-about-progress" aria-hidden>
-          <div className="c-about-progress-fill" ref={progressRef} />
+          <div
+            className="c-about-progress-fill"
+            style={{ transform: `scaleY(${(activeIdx + 1) / total})` }}
+          />
         </div>
 
-        {/* Scroll cue at the bottom */}
+        {/* Hint at the bottom */}
         <div className="c-about-cue" aria-hidden>
-          <span className="c-about-cue-text">Scroll through the story</span>
+          <span className="c-about-cue-text">Use the arrows to explore the story</span>
           <span className="c-about-cue-line" />
         </div>
       </div>

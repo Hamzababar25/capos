@@ -293,12 +293,13 @@ export default function CateringForm() {
       <div className="relative z-10 grid grid-cols-1 gap-12 px-5 sm:px-6 md:grid-cols-[40%_60%] md:gap-[6vw] md:px-[3.9vw]">
         {/* ── LEFT — info panel (static) ────────────── */}
         <div data-cf="left" className="flex flex-col opacity-0">
-          <span
-            className="mb-7 block font-bold uppercase tracking-[0.22em] text-[#971d13]"
+          <a
+            href="mailto:info@capos.coffee"
+            className="mb-7 block w-fit font-bold uppercase tracking-[0.22em] text-[#971d13] underline-offset-4 transition-colors hover:text-white hover:underline"
             style={{ fontSize: 'max(0.677vw, 11px)' }}
           >
             Catering Enquiries
-          </span>
+          </a>
 
           <h2
             className="mb-7 font-bold uppercase leading-none tracking-[-0.03em] text-white"

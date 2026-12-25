@@ -134,11 +134,9 @@ async function seedSettings() {
     _id: 'siteSettings',
     _type: 'siteSettings',
     marqueeItems: [
-      'Next Event',
-      'Pakistan 🇵🇰 Day Parade',
-      'Sunday, August 16',
-      'Rain Date: August 23',
-      'Oak Tree Road, Woodbridge & Edison, NJ',
+      'Now booking weddings, birthdays & office events',
+      'Now booking weddings, birthdays & office events',
+      'Now booking weddings, birthdays & office events',
     ],
     essentialFlavors: [
       'Vanilla',
