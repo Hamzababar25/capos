@@ -2,9 +2,14 @@ import { getSanityClient, isSanityConfigured } from './sanity';
 
 export const FALLBACK_MARQUEE = [
   // Repeated so the scrolling strip stays full on wide screens
-  'Now booking weddings, birthdays & office events',
-  'Now booking weddings, birthdays & office events',
-  'Now booking weddings, birthdays & office events',
+  'Next Event',
+  'Capo’s Coffee × Namkeen',
+  'December 26–27 | 5–10 PM',
+  '410 Main St, Metuchen, NJ',
+  'Next Event',
+  'Capo’s Coffee × Namkeen',
+  'December 26–27 | 5–10 PM',
+  '410 Main St, Metuchen, NJ',
 ];
 
 export async function getMarqueeItems(): Promise<string[]> {
